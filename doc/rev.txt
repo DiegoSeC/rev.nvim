@@ -1,0 +1,86 @@
+*rev.txt*  Review comments on CodeDiff views
+
+==============================================================================
+CONTENTS                                                        *rev-contents*
+
+    1. Introduction ............................ |rev-introduction|
+    2. Requirements ............................ |rev-requirements|
+    3. Setup ................................... |rev-setup|
+    4. Commands ................................ |rev-commands|
+    5. Health .................................. |rev-health|
+
+==============================================================================
+1. INTRODUCTION                                             *rev-introduction*
+
+rev lets you write review comments on the lines of a codediff.nvim diff and
+send them all to an AI coding tool. Comments are saved as JSON under
+Neovim's data directory, one file per repository, so nothing is written into
+your project.
+(`stdpath("data")/rev/`, see |stdpath()|).
+
+==============================================================================
+2. REQUIREMENTS                                             *rev-requirements*
+
+- Neovim 0.9 or newer
+- snacks.nvim (https://github.com/folke/snacks.nvim)
+- codediff.nvim (https://github.com/esmuellert/codediff.nvim)
+
+==============================================================================
+3. SETUP                                                           *rev-setup*
+
+Call `setup()` with any of these options. All are optional.
+
+    require("rev").setup({
+      tool = "claude",
+      theme = nil,
+    })
+
+`tool`                                                          *rev-config-tool*
+    Command started by |:RevToggle|, for example "claude" or "opencode".
+    Default: "claude".
+
+`theme`                                                        *rev-config-theme*
+    Colors for the comment highlights. `nil` follows the active colorscheme.
+    `"catppuccin"` uses the default Catppuccin (Mocha) colors. Default: nil.
+
+`setup()` reports missing required plugins as an error. Run |:checkhealth| rev
+for a full report.
+
+==============================================================================
+4. COMMANDS                                                     *rev-commands*
+
+:RevComment[!]                                                    *:RevComment*
+    Open a small window to write a comment on the current line, or on the
+    selected lines. Works only inside a CodeDiff view. With `!`, the window is
+    fullscreen.
+    In the window, `<C-s>` saves; `q` or `<Esc>` (normal mode) cancels.
+
+:RevDelete                                                        *:RevDelete*
+    Delete the comment on the line under the cursor. If several comments cover
+    the line, it asks which one.
+
+:RevDone [id]                                                        *:RevDone*
+    Mark the comment on the current line as completed, or the comment with the
+    given id.
+
+:RevPush                                                            *:RevPush*
+    Build a prompt from all comments of the repository, copy it to the
+    clipboard, and list the files, line ranges, code and comment text, asking
+    the AI to make a TODO list and do each item. Nothing is sent anywhere.
+
+:RevToggle                                                        *:RevToggle*
+    Open the AI tool from |rev-config-tool| in a fullscreen terminal, or hide
+    it if it is already open. The session keeps running while hidden. Needs
+    snacks.nvim and the tool on your PATH.
+
+The CodeDiff explorer shows a **Comments** section listing the comments of the
+repository. Press `<CR>` on a row to open its file and jump to the comment.
+
+==============================================================================
+5. HEALTH                                                           *rev-health*
+
+Run `:checkhealth rev` to check the Neovim version, the required plugins, the
+AI tool on your PATH, and the theme setting.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
