@@ -29,9 +29,11 @@ end
 
 --- Terminal options shared by RevToggle and RevPush, so both address the same terminal.
 local function terminal_opts()
+  -- One-cell padding on every side, painted with the terminal background (FloatBorder would show a frame color).
+  local pad = { " ", "SnacksNormal" }
   return {
     -- width and height 0 mean the whole editor.
-    win = { position = "float", width = 0, height = 0, border = "none" },
+    win = { position = "float", width = 0, height = 0, border = { pad, pad, pad, pad, pad, pad, pad, pad } },
     interactive = true,
   }
 end

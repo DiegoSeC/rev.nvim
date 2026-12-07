@@ -278,15 +278,19 @@ end
 --- Redraws the explorer tree of a CodeDiff session so it shows the current comments.
 ---@param tabpage? integer defaults to the current tabpage
 function M.refresh(tabpage)
+  -- codediff.nvim is often lazy-loaded (cmd = "CodeDiff"), so install() at startup found nothing to hook.
+  -- By the time a render event fires, codediff is loaded: hook it, then attach this explorer.
+  M.install()
   local ok, lifecycle = pcall(require, "codediff.ui.lifecycle")
   if not ok then
     return
   end
   local explorer = lifecycle.get_panel_view(tabpage or vim.api.nvim_get_current_tabpage())
   -- Only the file explorer is ours to refresh; history panels have no status_result.
-  if not explorer or not explorer.rev_attached or not explorer.data or not explorer.data.status_result then
+  if not explorer or not explorer.data or not explorer.data.status_result then
     return
   end
+  attach(explorer)
   require("codediff.ui.explorer.tree").rebuild(explorer)
 end
 
